@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">AnimForge</string>
+    <string name="studio_subtitle">Studio Animasi Otomatis • 1 Master Prompt</string>
+    <string name="auth_headline">AnimForge Studio</string>
+    <string name="auth_tagline">1 Master Prompt → Salin Narasi → Unggah 1 Audio → Karakter Bergerak Penuh &amp; Render MP4</string>
+    <string name="auth_google_button">Masuk dengan Google</string>
+    <string name="auth_signing_in">Menghubungkan ke Studio Cloud...</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_stage">Stage</string>
+    <string name="nav_pipeline">Pipeline</string>
+    <string name="nav_skills">154 Skills</string>
+    <string name="action_generate_narration">Buat Naskah Narasi &amp; Storyboard</string>
+    <string name="action_copy_narration">Salin Narasi</string>
+    <string name="action_upload_audio">Unggah 1 File Audio</string>
+    <string name="action_render_mp4">Render Video MP4</string>
+    <string name="action_export_browser">Buka di Browser Android</string>
+    <string name="action_share_html">Bagikan File HTML5</string>
+    <string name="action_sign_out">Keluar</string>
+</resources>

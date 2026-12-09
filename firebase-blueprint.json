@@ -1,0 +1,71 @@
+{
+  "entities": {
+    "AnimationProject": {
+      "title": "AnimationProject",
+      "description": "Automated animation production project with narration script, episode continuity bible, character rigs, storyboard shots, and specialist director notes.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "prompt": { "type": "string" },
+        "pipelineType": {
+          "type": "string",
+          "enum": ["2D_PUPPET", "3D_STYLIZED", "HYBRID_ANIME"]
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["16:9", "9:16", "1:1"]
+        },
+        "fps": { "type": "integer" },
+        "genre": { "type": "string" },
+        "hookLine": { "type": "string" },
+        "ctaText": { "type": "string" },
+        "colorScriptMood": { "type": "string" },
+        "musicDirection": { "type": "string" },
+        "qcSummary": { "type": "string" },
+        "qcScore": { "type": "integer" },
+        "episodeNumber": { "type": "integer" },
+        "previousProjectId": { "type": "string" },
+        "continuitySummary": { "type": "string" },
+        "narrationScript": { "type": "string" },
+        "audioDurationMs": { "type": "integer" },
+        "characters": { "type": "array" },
+        "scenes": { "type": "array" },
+        "directorNotes": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "title",
+        "prompt",
+        "pipelineType",
+        "aspectRatio",
+        "fps",
+        "genre",
+        "hookLine",
+        "ctaText",
+        "colorScriptMood",
+        "musicDirection",
+        "qcSummary",
+        "qcScore",
+        "episodeNumber",
+        "previousProjectId",
+        "continuitySummary",
+        "narrationScript",
+        "audioDurationMs",
+        "characters",
+        "scenes",
+        "directorNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/AnimationProject" },
+      "description": "User-owned automated animation studio episodes and projects."
+    }
+  }
+}

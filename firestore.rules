@@ -1,0 +1,94 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidProject(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 2000 &&
+             data.pipelineType in ['2D_PUPPET', '3D_STYLIZED', 'HYBRID_ANIME'] &&
+             data.aspectRatio in ['16:9', '9:16', '1:1'] &&
+             data.fps is int && data.fps in [24, 30, 60] &&
+             data.genre is string && data.genre.size() <= 80 &&
+             data.hookLine is string && data.hookLine.size() <= 300 &&
+             data.ctaText is string && data.ctaText.size() <= 200 &&
+             data.colorScriptMood is string && data.colorScriptMood.size() <= 250 &&
+             data.musicDirection is string && data.musicDirection.size() <= 250 &&
+             data.qcSummary is string && data.qcSummary.size() <= 600 &&
+             data.qcScore is int && data.qcScore >= 0 && data.qcScore <= 100 &&
+             data.episodeNumber is int && data.episodeNumber >= 1 && data.episodeNumber <= 999 &&
+             data.previousProjectId is string && data.previousProjectId.size() <= 128 &&
+             data.continuitySummary is string && data.continuitySummary.size() <= 800 &&
+             data.narrationScript is string && data.narrationScript.size() <= 6000 &&
+             data.audioDurationMs is int && data.audioDurationMs >= 0 && data.audioDurationMs <= 3600000 &&
+             data.characters is list && data.characters.size() <= 8 &&
+             data.scenes is list && data.scenes.size() >= 1 && data.scenes.size() <= 16 &&
+             data.directorNotes is list && data.directorNotes.size() <= 20 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(projectId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(projectId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'prompt', 'pipelineType', 'aspectRatio',
+                         'fps', 'genre', 'hookLine', 'ctaText', 'colorScriptMood',
+                         'musicDirection', 'qcSummary', 'qcScore', 'episodeNumber',
+                         'previousProjectId', 'continuitySummary', 'narrationScript',
+                         'audioDurationMs', 'characters', 'scenes', 'directorNotes',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'prompt', 'pipelineType', 'aspectRatio',
+                         'fps', 'genre', 'hookLine', 'ctaText', 'colorScriptMood',
+                         'musicDirection', 'qcSummary', 'qcScore', 'episodeNumber',
+                         'previousProjectId', 'continuitySummary', 'narrationScript',
+                         'audioDurationMs', 'characters', 'scenes', 'directorNotes',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidProject(incoming());
+
+      allow update: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(projectId) &&
+                       isValidProject(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'prompt', 'pipelineType', 'aspectRatio',
+                         'fps', 'genre', 'hookLine', 'ctaText', 'colorScriptMood',
+                         'musicDirection', 'qcSummary', 'qcScore', 'episodeNumber',
+                         'previousProjectId', 'continuitySummary', 'narrationScript',
+                         'audioDurationMs', 'characters', 'scenes', 'directorNotes',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(projectId);
+    }
+  }
+}

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AnimForge Web Studio — Studio Animasi Browser Gratis</title>
+  <style>
+    :root {
+      --bg: #090C12;
+      --surface: #121722;
+      --surface2: #1A2130;
+      --border: #27324A;
+      --cyan: #00E5FF;
+      --amber: #FFB300;
+      --mint: #10B981;
+      --text: #F3F6FC;
+      --muted: #9AA5BA;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .wrap { width: 100%; max-width: 1040px; display: flex; flex-direction: column; gap: 16px; }
+    header {
+      background: linear-gradient(135deg, #111827, #0F2942);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    h1 { margin: 0; font-size: 22px; color: var(--cyan); }
+    .subhead { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .badge {
+      background: rgba(16,185,129,0.16);
+      color: var(--mint);
+      border: 1px solid rgba(16,185,129,0.4);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    canvas {
+      width: 100%;
+      border-radius: 12px;
+      background: #05070D;
+      border: 1px solid #222B3E;
+      display: block;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: center; }
+    button, label.btn {
+      background: var(--cyan);
+      color: #090C12;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button.sec, label.btn.sec {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.rec { background: var(--amber); color: #090C12; }
+    input[type=file] { display: none; }
+    textarea, select, input[type=text] {
+      width: 100%;
+      background: #0B0F17;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+    label.field { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 10px; }
+    .subtitle-bar {
+      margin-top: 10px;
+      background: #080B10;
+      border: 1px solid #1E2738;
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-align: center;
+      font-size: 14px;
+      min-height: 42px;
+    }
+    .status { font-family: monospace; font-size: 12px; color: var(--amber); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>AnimForge Web Studio (GitHub Pages)</h1>
+      <div class="subhead">100% Gratis • Karakter Bergerak Penuh • Sinkron 1 File Audio POV • Rekam Video di Browser Android</div>
+    </div>
+    <span class="badge">GRATIS &amp; TANPA SERVER</span>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <canvas id="stage" width="960" height="540"></canvas>
+      <div class="subtitle-bar" id="subtitleBar">Tempel naskah narasi dari aplikasi AnimForge, unggah 1 file audio, lalu Putar atau Rekam WebM</div>
+      <div class="row">
+        <button id="playBtn">Putar / Jeda</button>
+        <button class="sec" id="restartBtn">Ulangi</button>
+        <label class="btn sec">Unggah 1 File Audio<input type="file" id="audioInput" accept="audio/*"></label>
+        <button class="rec" id="recordBtn">Rekam &amp; Unduh WebM</button>
+      </div>
+      <div class="row">
+        <span class="status" id="hud">SC 1 • SIAP</span>
+        <span class="status" id="audioStatus" style="color:#10B981;"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:16px;color:var(--amber);">Panel Narasi &amp; Cerita Bersambung</h2>
+      <label class="field">Judul Episode
+        <input type="text" id="titleInput" value="Episode 1: Sang Penjelajah Cyber">
+      </label>
+      <label class="field">Rasio Layar
+        <select id="ratioSelect">
+          <option value="16:9">16:9 Landscape (YouTube)</option>
+          <option value="9:16">9:16 Portrait (TikTok / Shorts)</option>
+          <option value="1:1">1:1 Square</option>
+        </select>
+      </label>
+      <label class="field">Teks Narasi Lengkap (dipisah otomatis per kalimat menjadi adegan bergerak)
+        <textarea id="narrationInput" rows="7">Di tengah malam kota masa depan, aku berdiri menatap langit neon yang tak pernah tidur.
+Langkah kakiku mempercepat ritme menyusuri jembatan cahaya menuju menara pusat.
+Sebuah sinyal misterius bergetar dari masa lalu, memanggil keberanianku sekali lagi.
+Dengan satu lompatan pasti, petualangan babak baru pun dimulai hari ini.</textarea>
+      </label>
+      <div class="row">
+        <button id="applyScriptBtn">Sinkronkan Adegan</button>
+        <button class="sec" id="copyScriptBtn">Salin Narasi</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px;">
+        Tip Gratis: Salin narasi di atas ke voice generator pilihan Anda, unduh 1 file audio utuh (.mp3/.wav/.m4a), lalu unggah ke tombol <b>Unggah 1 File Audio</b>. Karakter akan otomatis menyinkronkan gerak mulut, tangan, kaki, jubah, dan durasi tiap adegan.
+      </p>
+    </div>
+  </div>
+  <audio id="audioEl" style="display:none"></audio>
+</div>
+
+<script>
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+const audioEl = document.getElementById('audioEl');
+
+const ACTIONS = ['WALK_CYCLE', 'RUN_CYCLE', 'TALK_GESTURE', 'DRAMATIC_REVEAL', 'VICTORY_LEAP'];
+const BG_PALETTES = [
+  ['#090E1D', '#182A4F', '#00E5FF'],
+  ['#160B24', '#381B5E', '#A855F7'],
+  ['#081B18', '#11423B', '#10B981'],
+  ['#1E0D14', '#4A182B', '#FFB300']
+];
+
+let scenes = [];
+let playing = false, sceneIdx = 0, sceneElapsed = 0, totalElapsed = 0, lastTs = performance.now();
+let audioCtx = null, analyser = null, freqData = null, hasAudio = false;
+let mediaRecorder = null, chunks = [];
+
+function buildScenesFromNarration() {
+  const raw = document.getElementById('narrationInput').value.trim();
+  const lines = raw.split(/\n+|(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+  const effectiveLines = lines.length ? lines : ['Adegan pembuka AnimForge Studio'];
+  const totalDur = (hasAudio && audioEl.duration && isFinite(audioEl.duration)) ? audioEl.duration : effectiveLines.length * 4.2;
+  const weights = effectiveLines.map(l => Math.max(8, l.length));
+  const sumW = weights.reduce((a, b) => a + b, 0);
+
+  scenes = effectiveLines.map((line, i) => {
+    const pal = BG_PALETTES[i % BG_PALETTES.length];
+    return {
+      sceneNumber: i + 1,
+      dialogue: line,
+      duration: Math.max(1.8, (weights[i] / sumW) * totalDur),
+      action: ACTIONS[i % ACTIONS.length],
+      bgTop: pal[0],
+      bgBottom: pal[1],
+      light: pal[2]
+    };
+  });
+}
+
+document.getElementById('ratioSelect').onchange = (e) => {
+  const r = e.target.value;
+  if (r === '9:16') { canvas.width = 540; canvas.height = 960; }
+  else if (r === '1:1') { canvas.width = 720; canvas.height = 720; }
+  else { canvas.width = 960; canvas.height = 540; }
+};
+
+document.getElementById('applyScriptBtn').onclick = () => {
+  buildScenesFromNarration();
+  sceneIdx = 0; sceneElapsed = 0; totalElapsed = 0;
+  document.getElementById('hud').textContent = 'DISINKRONKAN • ' + scenes.length + ' ADEGAN';
+};
+
+document.getElementById('copyScriptBtn').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(document.getElementById('narrationInput').value);
+    document.getElementById('hud').textContent = 'NARASI DISALIN KE CLIPBOARD';
+  } catch (e) {}
+};
+
+document.getElementById('audioInput').onchange = (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  audioEl.src = URL.createObjectURL(f);
+  audioEl.onloadedmetadata = () => {
+    hasAudio = true;
+    buildScenesFromNarration();
+    document.getElementById('audioStatus').textContent = 'Audio: ' + f.name + ' (' + audioEl.duration.toFixed(1) + 'd)';
+    setupAnalyser();
+    restartPlayback();
+  };
+};
+
+function setupAnalyser() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!analyser) {
+      const src = audioCtx.createMediaElementSource(audioEl);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 128;
+      src.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+    }
+  } catch (e) {}
+}
+
+function getVoiceLevel() {
+  if (hasAudio && analyser && !audioEl.paused) {
+    analyser.getByteFrequencyData(freqData);
+    let s = 0;
+    for (let i = 0; i < freqData.length; i++) s += freqData[i];
+    return Math.min(1, (s / freqData.length) / 105);
+  }
+  return playing ? (0.3 + 0.55 * Math.abs(Math.sin(totalElapsed * 10))) : 0.05;
+}
+
+function restartPlayback() {
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  sceneIdx = 0; sceneElapsed = 0; totalElapsed = 0; playing = true;
+  if (hasAudio) { audioEl.currentTime = 0; audioEl.play(); }
+}
+
+document.getElementById('playBtn').onclick = () => {
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  playing = !playing;
+  if (playing) {
+    lastTs = performance.now();
+    if (hasAudio) audioEl.play();
+  } else if (hasAudio) {
+    audioEl.pause();
+  }
+};
+document.getElementById('restartBtn').onclick = restartPlayback;
+
+document.getElementById('recordBtn').onclick = () => {
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    mediaRecorder.stop();
+    document.getElementById('recordBtn').textContent = 'Rekam & Unduh WebM';
+    return;
+  }
+  const stream = canvas.captureStream(30);
+  chunks = [];
+  mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+  mediaRecorder.ondataavailable = (ev) => { if (ev.data.size > 0) chunks.push(ev.data); };
+  mediaRecorder.onstop = () => {
+    const blob = new Blob(chunks, { type: 'video/webm' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (document.getElementById('titleInput').value || 'animforge').replace(/\s+/g, '_') + '.webm';
+    a.click();
+  };
+  mediaRecorder.start();
+  restartPlayback();
+  document.getElementById('recordBtn').textContent = 'Stop & Simpan Video WebM';
+};
+
+function limb(x1, y1, x2, y2, x3, y3, w, color) {
+  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.stroke();
+}
+
+function tick(now) {
+  const dt = Math.min(0.05, (now - lastTs) / 1000);
+  lastTs = now;
+  if (!scenes.length) buildScenesFromNarration();
+  const s = scenes[sceneIdx] || scenes[0];
+
+  if (playing) {
+    sceneElapsed += dt; totalElapsed += dt;
+    if (sceneElapsed >= s.duration) {
+      sceneElapsed = 0;
+      sceneIdx = (sceneIdx + 1) % scenes.length;
+    }
+  }
+
+  const p = Math.min(1, sceneElapsed / s.duration);
+  const w = canvas.width, h = canvas.height;
+  const voice = getVoiceLevel();
+
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, s.bgTop);
+  grad.addColorStop(1, s.bgBottom);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Moving sky parallax & stars
+  for (let i = 0; i < 18; i++) {
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath();
+    ctx.arc((i * 113 + totalElapsed * 14) % w, (i * 47) % (h * 0.55), 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (let i = 0; i < 8; i++) {
+    const bx = ((i * w * 0.17) - (totalElapsed * 32) % (w * 1.2) + w * 1.2) % (w * 1.2) - w * 0.1;
+    const bh = h * (0.15 + (i % 3) * 0.08);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.fillRect(bx, h * 0.78 - bh, w * 0.12, bh);
+  }
+
+  const unit = Math.min(w, h) * 0.15;
+  let cx = w * 0.5;
+  if (s.action === 'WALK_CYCLE') cx = w * (0.28 + p * 0.44);
+  else if (s.action === 'RUN_CYCLE') cx = w * (0.2 + p * 0.6);
+  const gy = h * 0.78;
+  const phase = totalElapsed * (s.action === 'RUN_CYCLE' ? 11 : 5.5);
+  const jump = (s.action === 'VICTORY_LEAP') ? Math.abs(Math.sin(p * Math.PI * 2)) * unit * 0.75 : Math.abs(Math.sin(phase)) * unit * 0.06;
+
+  ctx.fillStyle = '#05070D';
+  ctx.fillRect(0, gy, w, h - gy);
+  ctx.strokeStyle = s.light;
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+
+  const hipY = gy - jump - unit * 0.92;
+  const shY = hipY - unit * 0.85;
+  const stride = (s.action === 'WALK_CYCLE' || s.action === 'RUN_CYCLE') ? Math.sin(phase) * unit * 0.48 : Math.sin(phase * 0.4) * unit * 0.12;
+
+  ctx.fillStyle = '#FFB300';
+  ctx.beginPath();
+  ctx.moveTo(cx - unit * 0.24, shY);
+  ctx.quadraticCurveTo(cx - unit * 0.95 - Math.sin(phase) * unit * 0.25, hipY, cx - unit * 0.52, gy - jump - unit * 0.12);
+  ctx.lineTo(cx + unit * 0.15, hipY);
+  ctx.closePath();
+  ctx.fill();
+
+  limb(cx - unit*0.14, hipY, cx - unit*0.14 - stride*0.45, (hipY + gy - jump)*0.5, cx - unit*0.14 - stride, gy - jump, unit*0.18, '#1E293B');
+  limb(cx + unit*0.14, hipY, cx + unit*0.14 + stride*0.45, (hipY + gy - jump)*0.5, cx + unit*0.14 + stride, gy - jump, unit*0.18, '#1E293B');
+
+  ctx.fillStyle = s.light;
+  ctx.beginPath();
+  ctx.roundRect(cx - unit * 0.3, shY, unit * 0.6, unit * 0.92, unit * 0.16);
+  ctx.fill();
+
+  const armWave = Math.sin(phase * 1.2) * unit * 0.3 + voice * unit * 0.32;
+  limb(cx - unit*0.3, shY + unit*0.12, cx - unit*0.62, shY + unit*0.35 - armWave*0.4, cx - unit*0.48, shY + unit*0.65 - armWave, unit*0.15, s.light);
+  limb(cx + unit*0.3, shY + unit*0.12, cx + unit*0.62, shY + unit*0.35 + armWave*0.4, cx + unit*0.74, shY + unit*0.2 - armWave, unit*0.15, s.light);
+
+  const headY = shY - unit * 0.44 + Math.sin(phase * 0.8) * unit * 0.03;
+  ctx.fillStyle = '#F6D5B8';
+  ctx.beginPath(); ctx.arc(cx, headY, unit * 0.38, 0, Math.PI * 2); ctx.fill();
+  const blink = (Math.floor(totalElapsed * 2) % 7 === 0) ? 1 : 0.15;
+  ctx.fillStyle = '#0F172A';
+  ctx.beginPath(); ctx.ellipse(cx - unit*0.13, headY - unit*0.04, unit*0.05, unit*0.07*(1-blink*0.85), 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx + unit*0.13, headY - unit*0.04, unit*0.05, unit*0.07*(1-blink*0.85), 0, 0, Math.PI*2); ctx.fill();
+
+  ctx.fillStyle = '#881337';
+  ctx.beginPath();
+  ctx.ellipse(cx, headY + unit*0.16, unit*0.12, unit*(0.025 + voice*0.11), 0, 0, Math.PI*2);
+  ctx.fill();
+
+  document.getElementById('hud').textContent = 'SC ' + s.sceneNumber + '/' + scenes.length + ' • ' + s.action;
+  document.getElementById('subtitleBar').textContent = s.dialogue;
+  requestAnimationFrame(tick);
+}
+
+buildScenesFromNarration();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

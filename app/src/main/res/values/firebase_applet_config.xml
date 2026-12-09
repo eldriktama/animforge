@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-autoanim-cd2489a3-52b6-472a-b804-96f6d80733ef</string>
+    <string name="recaptcha_site_key" translatable="false">6LeGs0IuAAAAAMVraIolVcHXMXAFJtKYZk2jgGjH</string>
+</resources>
